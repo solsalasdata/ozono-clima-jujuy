@@ -14,7 +14,7 @@ La pregunta inicial: ¿el calor extremo y los cambios bruscos de diciembre de 20
 | Calor | Unos 7 °C por encima de lo normal a las 15 h el 18, 20 y 21/12/2026 (margen de unos 3 °C) |
 | Tendencia | +0,5 °C por década entre 1991 y 2026, del 15/11 al 15/12 |
 | Cambios entre días | 2,7 °C en promedio en 2026; lo habitual es 3,0 °C |
-| Lluvia, 8 al 15/12 | Confirmada por SMN (SYNOP 24 h, 12Z–12Z): 22,7 mm en Jujuy U.N. y 19,0 mm en Jujuy Aero (GFS: 30 mm; ERA5 sobreestima con 238 mm) |
+| Lluvia, 8 al 15/12 | Medida por el SMN (SYNOP 24 h, 12Z–12Z): 19,0 a 22,7 mm (Jujuy Aero y Jujuy U.N.); GFS 30 mm; ERA5 la sobreestima con 238 mm |
 | Ozono sobre Jujuy | Mínimo de 253 DU desde septiembre de 2026 en ERA5; el umbral de agujero es 220 DU |
 
 ![Mapa del ozono total](graficos/3_mapa_ozono.png)
@@ -44,11 +44,11 @@ Las estaciones oficiales del SMN confirman el pico de calor de diciembre (máxim
 
 - ERA5 promedia celdas de unos 25 km. Sigue bien los cambios diarios de la estación del aeropuerto (r = 0,90 en 432 días), pero marca unos 8 °C menos que la máxima medida. Por eso se comparan diferencias con lo normal.
 - Los días 16 a 21/12/2026 salen del modelo GFS, ajustado con 15 días en común con ERA5.
-- La lluvia necesita validación con pluviómetros.
+- La lluvia del 8 al 15/12/2026 ya se validó con las estaciones sinópticas del SMN (`19,0` a `22,7 mm`, con los mensajes SYNOP crudos guardados en `datos/synop_smn_8a15dic_2026.txt`); sumar pluviómetros provinciales permitiría cubrir mejor valles y quebradas.
 
 ## Próximas etapas
 
-1. Validar con mediciones del SMN y pluviómetros locales.
+1. ~~Validar con mediciones del SMN~~ (hecho con `datohorario` y SYNOP 24 h; pendiente ampliar con pluviómetros locales).
 2. Sumar teledetección: Landsat, GPM y Sentinel-5P.
 3. Armar un mapa de riesgo en QGIS con población, altura y ríos.
 4. Instalar una estación propia con sensores de temperatura, humedad, lluvia y UV.

@@ -135,7 +135,22 @@ def descargar_dia_smn(fecha):
 def descargar_synop_estacion(estacion, wmo, inicio="202611160000", fin="202612221200"):
     r = requests.get(OGIMET_SYNOP.format(wmo=wmo, inicio=inicio, fin=fin), timeout=30)
     r.raise_for_status()
-    return parsear_lluvia_24h_synop(r.text, wmo, estacion)
+    return parsear_lluvia_24h_synop(r.text, wmo, estacion), r.text
+
+
+def extraer_synop_crudos_8a15dic(texto, wmo):
+    """Devuelve las líneas SYNOP crudas de las 12 UTC correspondientes a los días pluviométricos 8-15/12/2026."""
+    lineas = []
+    for linea in texto.splitlines():
+        if not linea.startswith(f"{wmo},"):
+            continue
+        partes = linea.split(",")
+        if len(partes) < 7 or partes[4] != "12":
+            continue
+        fecha_pluvio = dt.date(int(partes[1]), int(partes[2]), int(partes[3])) - dt.timedelta(days=1)
+        if dt.date(2026, 12, 8) <= fecha_pluvio <= dt.date(2026, 12, 15):
+            lineas.append(linea)
+    return lineas
 
 
 def descargar_iem_sasj():
@@ -164,6 +179,9 @@ def resumir_diario(horario, lluvia_synop):
             fuente_temp=("fuente_temp", "first"),
         )
     )
+    # Solo informar máxima/mínima diaria cuando el día tiene cobertura horaria suficiente (>= 18 h)
+    incompletos = resumen["n_horas"] < 18
+    resumen.loc[incompletos, ["tmax_c", "tmin_c"]] = np.nan
     h15 = (
         horario[horario["hora_art"] == 15]
         .groupby(["fecha", "estacion"], as_index=False)
@@ -239,12 +257,12 @@ def generar_grafico_validacion(diario, salida=GRAFICOS / "5_validacion_smn_lluvi
     ax1.plot(t26.index, t26, color=A, lw=1.8, alpha=0.85, label="ERA5 (celda 25 km)")
     g26 = gfs.t15["2026-12-16":] - sesgo
     ax1.plot(g26.index, g26, color=N, lw=2, ls="--", marker="o", ms=4, label="GFS ajustado")
-    ax1.set_title("Temperatura a las 15 h: estaciones SMN vs modelos (°C)", loc="left", fontweight="bold", pad=28)
+    ax1.set_title("Temperatura a las 15 h: estaciones SMN vs modelos (°C)", loc="left", fontweight="bold", pad=34)
     ax1.set_ylabel("°C")
     ticks = pd.date_range("2026-11-15", "2026-12-21", freq="6D")
     ax1.set_xticks(ticks, [f"{x.day}/{x.month}" for x in ticks])
     ax1.set_ylim(13, 37)
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.18), ncol=2, frameon=False, fontsize=8.8)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=2, frameon=False, fontsize=8.8)
 
     # Panel 2: Lluvia diaria 8-14/12 en la misma ventana 12Z-12Z (7 días pluviométricos completos)
     dias = pd.date_range("2026-12-08", "2026-12-14")
@@ -252,16 +270,26 @@ def generar_grafico_validacion(diario, salida=GRAFICOS / "5_validacion_smn_lluvi
         float(p_era_h.loc[day + pd.Timedelta(hours=13) : day + pd.Timedelta(days=1, hours=12)].sum())
         for day in dias
     ]
-    unju_12z = [float(unju.loc[day, "lluvia_24h_12z_mm"]) if day in unju.index and pd.notna(unju.loc[day, "lluvia_24h_12z_mm"]) else 0.0 for day in dias]
-    aero_12z = [float(aero.loc[day, "lluvia_24h_12z_mm"]) if day in aero.index and pd.notna(aero.loc[day, "lluvia_24h_12z_mm"]) else 0.0 for day in dias]
-    gfs_d = [float(gfs.loc[day, "lluvia"]) if day in gfs.index else 0.0 for day in dias]
+    unju_12z = [
+        float(unju.loc[day, "lluvia_24h_12z_mm"]) if day in unju.index and pd.notna(unju.loc[day, "lluvia_24h_12z_mm"]) else np.nan
+        for day in dias
+    ]
+    aero_12z = [
+        float(aero.loc[day, "lluvia_24h_12z_mm"]) if day in aero.index and pd.notna(aero.loc[day, "lluvia_24h_12z_mm"]) else np.nan
+        for day in dias
+    ]
+    gfs_d = [float(gfs.loc[day, "lluvia"]) if day in gfs.index and pd.notna(gfs.loc[day, "lluvia"]) else np.nan for day in dias]
 
     x = np.arange(len(dias))
     w = 0.2
-    ax2.bar(x - 1.5 * w, era_12z, width=w, color=A, label=f"ERA5 12Z–12Z ({sum(era_12z):.0f} mm)")
-    ax2.bar(x - 0.5 * w, gfs_d, width=w, color=N, label=f"GFS 03Z–03Z ({sum(gfs_d):.0f} mm)")
-    ax2.bar(x + 0.5 * w, unju_12z, width=w, color=V, label=f"SMN Jujuy U.N. 12Z–12Z ({sum(unju_12z):.1f} mm)")
-    ax2.bar(x + 1.5 * w, aero_12z, width=w, color="#111111", label=f"SMN Jujuy Aero 12Z–12Z ({sum(aero_12z):.1f} mm)")
+    ax2.bar(x - 1.5 * w, era_12z, width=w, color=A, label=f"ERA5 12Z–12Z ({np.nansum(era_12z):.0f} mm)")
+    ax2.bar(x - 0.5 * w, gfs_d, width=w, color=N, label=f"GFS 03Z–03Z ({np.nansum(gfs_d):.0f} mm)")
+    ax2.bar(x + 0.5 * w, unju_12z, width=w, color=V, label=f"SMN Jujuy U.N. 12Z–12Z ({np.nansum(unju_12z):.1f} mm)")
+    ax2.bar(x + 1.5 * w, aero_12z, width=w, color="#111111", label=f"SMN Jujuy Aero 12Z–12Z ({np.nansum(aero_12z):.1f} mm)")
+    for serie_vals, offset in ((gfs_d, -0.5 * w), (unju_12z, 0.5 * w), (aero_12z, 1.5 * w)):
+        for i, val in enumerate(serie_vals):
+            if np.isnan(val):
+                ax2.text(x[i] + offset, 1.5, "s/d", ha="center", va="bottom", fontsize=7.5, color="#777")
     ax2.set_xticks(x, [f"{day.day}/{day.month}" for day in dias])
     ax2.set_title("Lluvia diaria del 8 al 14/12/2026 (días pluviométricos 12Z–12Z, mm)", loc="left", fontweight="bold")
     ax2.set_ylabel("mm / 24 h")
@@ -269,7 +297,7 @@ def generar_grafico_validacion(diario, salida=GRAFICOS / "5_validacion_smn_lluvi
     ax2.grid(axis="x", visible=False)
     ax2.legend(loc="upper left", ncol=2, frameon=False, fontsize=8.8)
 
-    fig.tight_layout()
+    fig.tight_layout(h_pad=2.2)
     fig.savefig(salida, dpi=150)
     plt.close(fig)
 
@@ -285,8 +313,15 @@ def main():
     horario = pd.concat([df_smn, df_iem[~df_iem["fecha"].isin(fechas_smn_aero)]], ignore_index=True)
 
     filas_lluvia = []
+    synop_crudos = [
+        "# Mensajes SYNOP WMO FM-12 (12 UTC, vía Ogimet) para los días pluviométricos 8 al 15/12/2026",
+        "# Estaciones SMN: 87046 (Jujuy Aero), 87043 (Jujuy U.N.), 87007 (La Quiaca)",
+    ]
     for clave, wmo in ESTACIONES_SMN.values():
-        filas_lluvia.extend(descargar_synop_estacion(clave, wmo))
+        filas_est, texto_crudo = descargar_synop_estacion(clave, wmo)
+        filas_lluvia.extend(filas_est)
+        synop_crudos.extend(extraer_synop_crudos_8a15dic(texto_crudo, wmo))
+    (DATOS / "synop_smn_8a15dic_2026.txt").write_text("\n".join(synop_crudos) + "\n", encoding="utf-8")
     df_lluvia = pd.DataFrame(filas_lluvia)
 
     diario = resumir_diario(horario, df_lluvia)
