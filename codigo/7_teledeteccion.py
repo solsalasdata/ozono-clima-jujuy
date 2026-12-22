@@ -82,30 +82,51 @@ def descargar_uv_ozono():
 
 
 def consultar_catalogo_stac():
-    """Consulta escenas Landsat C2 L2 (térmica/LST) y Sentinel-5P L2 sobre San Salvador de Jujuy."""
+    """Consulta escenas Landsat C2 L2 (térmica/LST) y Sentinel-5P L2 ozono (o3) sobre San Salvador de Jujuy."""
     filas = []
-    for coleccion in ("landsat-c2-l2", "sentinel-5p-l2-netcdf"):
+    consultas = [
+        ("landsat-c2-l2", None),
+        ("sentinel-5p-l2-netcdf", {"s5p:product_name": {"eq": "o3"}}),
+    ]
+    for coleccion, filtro in consultas:
         payload = {
             "collections": [coleccion],
             "bbox": BBOX_JUJUY,
             "datetime": f"{INICIO}T00:00:00Z/{FIN}T23:59:59Z",
-            "limit": 25,
+            "limit": 100,
         }
-        r = requests.post(PC_STAC_SEARCH, json=payload, timeout=30)
-        r.raise_for_status()
-        for feat in r.json().get("features", []):
-            props = feat.get("properties", {})
-            dt_str = props.get("datetime") or props.get("start_datetime") or ""
-            filas.append(
-                {
-                    "coleccion": coleccion,
-                    "escena_id": feat.get("id", ""),
-                    "fecha_utc": dt_str[:10],
-                    "plataforma": props.get("platform", ""),
-                    "nubosidad_pct": props.get("eo:cloud_cover"),
-                    "producto": props.get("s5p:product_name") or props.get("landsat:scene_id") or "",
-                }
-            )
+        if filtro:
+            payload["query"] = filtro
+        url = PC_STAC_SEARCH
+        metodo = "POST"
+        cuerpo = payload
+        while url:
+            if metodo == "POST":
+                r = requests.post(url, json=cuerpo, timeout=30)
+            else:
+                r = requests.get(url, timeout=30)
+            r.raise_for_status()
+            data = r.json()
+            for feat in data.get("features", []):
+                props = feat.get("properties", {})
+                dt_str = props.get("datetime") or props.get("start_datetime") or ""
+                filas.append(
+                    {
+                        "coleccion": coleccion,
+                        "escena_id": feat.get("id", ""),
+                        "fecha_utc": dt_str[:10],
+                        "plataforma": props.get("platform", ""),
+                        "nubosidad_pct": props.get("eo:cloud_cover"),
+                        "producto": props.get("s5p:product_name") or props.get("landsat:scene_id") or "",
+                    }
+                )
+            siguiente = next((lnk for lnk in data.get("links", []) if lnk.get("rel") == "next"), None)
+            if siguiente:
+                url = siguiente.get("href")
+                metodo = siguiente.get("method", "GET").upper()
+                cuerpo = siguiente.get("body")
+            else:
+                url = None
     return pd.DataFrame(filas).sort_values(["coleccion", "fecha_utc"]).reset_index(drop=True)
 
 
