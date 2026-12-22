@@ -19,7 +19,7 @@
       <h1>Ozono, calor y lluvia en Jujuy</h1>
       <p class="subtitle">
         ¿El calor extremo y los cambios bruscos de diciembre de 2026 tienen relación con la capa de ozono?
-        Los datos de 1991–2026 muestran que no: la temperatura explica apenas el <strong>1,3 %</strong> de la variación del ozono sobre Jujuy y el agujero no llegó a la provincia.
+        Los datos de 1991–2026 no muestran esa relación: la temperatura explica apenas el <strong>1,3 %</strong> de la variación del ozono sobre Jujuy y el agujero no llegó a la provincia.
       </p>
     </div>
   </header>
@@ -30,13 +30,13 @@
     <section class="grid-2">
       <article class="card">
         <h2>Temperatura a las 15 h (°C)</h2>
-        <p class="card-note">Rango habitual 1991–2020 (p10–p90), ERA5, GFS ajustado y observaciones SMN cuando están disponibles.</p>
+        <p class="card-note">Rango habitual 1991–2020 (p10–p90) de ERA5 (celda de 25 km, ~5 °C más fría que la estación del aeropuerto por altura); las observaciones del SMN no se comparan directo con esa banda.</p>
         <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
       </article>
 
       <article class="card">
-        <h2>Lluvia diaria del 8 al 15/12/2026 (mm)</h2>
-        <p class="card-note">Contraste entre ERA5, GFS y estaciones SMN (cuando los datos de validación están cargados).</p>
+        <h2>Lluvia diaria del 8 al 14/12/2026 (mm)</h2>
+        <p class="card-note">Siete días completos de 24 h: contraste entre ERA5, GFS y estaciones SMN (cuando los datos de validación están cargados).</p>
         <div class="chart-wrap"><canvas id="chartRain"></canvas></div>
       </article>
     </section>
@@ -44,7 +44,7 @@
     <section class="grid-2">
       <article class="card">
         <h2>Ozono total sobre Jujuy (DU)</h2>
-        <p class="card-note">Umbral de agujero en 220 DU. El mínimo de la temporada 2026 sobre Jujuy fue de 253 DU.</p>
+        <p class="card-note">Umbral de agujero en 220 DU. Mínimo en ERA5 hasta el 15/12: 253 DU; GFS ajustado llega a ~251 DU el 21/12.</p>
         <div class="chart-wrap"><canvas id="chartOzone"></canvas></div>
       </article>
 
@@ -71,14 +71,14 @@
     <div class="container">
       <p>
         Proyecto abierto <a href="https://github.com/solsalasdata/ozono-clima-jujuy" target="_blank" rel="noopener">solsalasdata/ozono-clima-jujuy</a> ·
-        Fuentes: ARCO-ERA5 (Copernicus/ECMWF), GFS y GHCN-Daily (NOAA), SMN Argentina. Código bajo licencia MIT.
+        Fuentes: ARCO-ERA5 (Copernicus/ECMWF), GFS y GHCN-Daily (NOAA), SMN Argentina, Overture Maps / OpenStreetMap (ODbL), Copernicus DEM y HRSL (capa de departamentos). Código bajo licencia MIT.
       </p>
     </div>
   </footer>
 
   <script
-    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
-    integrity="sha384-NrKB+u6Ts6AtkIhwPixiKTzgSKNblyhlk0Sohlgar9UHUBzai/sgnNNWWd291xqt"
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"
+    integrity="sha384-G436+Z2nlA8+PNoeRvWdxKbvOf8E/y+lYxqht2iBwNHTQDV5CJr3+AGVj8fGZi5t"
     crossorigin="anonymous"
   ></script>
   <script

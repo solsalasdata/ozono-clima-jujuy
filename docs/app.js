@@ -12,27 +12,35 @@ function fmtFecha(iso) {
   return `${Number(d)}/${Number(m)}`;
 }
 
+function fmtNum(val, dec = 1) {
+  if (val == null || Number.isNaN(Number(val))) return "s/d";
+  return Number(val).toLocaleString("es-AR", {
+    minimumFractionDigits: dec,
+    maximumFractionDigits: dec,
+  });
+}
+
 function renderKPIs(res) {
   const lluviaSub =
     res.lluvia_smn_unju_8a15dic_mm != null
-      ? `SMN U.N.: ${res.lluvia_smn_unju_8a15dic_mm} mm · GFS: ${res.lluvia_gfs_8a15dic_mm} mm · ERA5: ${res.lluvia_era5_8a15dic_mm} mm`
-      : `ERA5: ${res.lluvia_era5_8a15dic_mm} mm vs GFS: ${res.lluvia_gfs_8a15dic_mm} mm`;
+      ? `SMN U.N.: ${fmtNum(res.lluvia_smn_unju_8a15dic_mm, 1)} mm · GFS: ${fmtNum(res.lluvia_gfs_8a15dic_mm, 0)} mm · ERA5: ${fmtNum(res.lluvia_era5_8a15dic_mm, 0)} mm`
+      : `ERA5: ${fmtNum(res.lluvia_era5_8a15dic_mm, 1)} mm vs GFS: ${fmtNum(res.lluvia_gfs_8a15dic_mm, 1)} mm`;
 
   const lluviaVal =
     res.lluvia_smn_unju_8a15dic_mm != null
-      ? `${res.lluvia_smn_unju_8a15dic_mm} mm`
-      : `${res.lluvia_gfs_8a15dic_mm}–${res.lluvia_era5_8a15dic_mm} mm`;
+      ? `${fmtNum(res.lluvia_smn_unju_8a15dic_mm, 1)} mm`
+      : `${fmtNum(res.lluvia_gfs_8a15dic_mm, 1)}–${fmtNum(res.lluvia_era5_8a15dic_mm, 1)} mm`;
 
   const cards = [
     {
       label: "Pico de calor (18/12, 15 h)",
-      value: `+${res.calor_pico_anomalia_c} °C`,
-      sub: `Sobre lo normal 1991–2020 (margen ±${res.calor_margen_c} °C)`,
+      value: `+${fmtNum(res.calor_pico_anomalia_c, 1)} °C`,
+      sub: `Sobre lo normal 1991–2020 (margen ±${fmtNum(res.calor_margen_c, 1)} °C)`,
     },
     {
       label: "Tendencia 1991–2026",
-      value: `+${res.tendencia_c_por_decada} °C/déc.`,
-      sub: `15/11 al 15/12 (p = ${res.tendencia_p})`,
+      value: `+${fmtNum(res.tendencia_c_por_decada, 2)} °C/déc.`,
+      sub: `15/11 al 15/12 (p = ${fmtNum(res.tendencia_p, 3)})`,
     },
     {
       label: "Lluvia 8 al 15/12",
@@ -41,13 +49,13 @@ function renderKPIs(res) {
     },
     {
       label: "Ozono mínimo (Jujuy)",
-      value: `${res.ozono_min_jujuy_du} DU`,
-      sub: "Umbral de agujero: 220 DU (no llegó)",
+      value: `${fmtNum(res.ozono_min_jujuy_du, 0)} DU`,
+      sub: "ERA5 hasta 15/12 (GFS ajustado: ~251 DU el 21/12; agujero < 220 DU)",
     },
     {
       label: "Relación T vs Ozono",
-      value: `${res.ozono_temp_r2_pct} %`,
-      sub: `Varianza explicada (r = ${res.ozono_temp_r}, n = ${res.ozono_temp_n})`,
+      value: `${fmtNum(res.ozono_temp_r2_pct, 1)} %`,
+      sub: `Varianza explicada (r = ${fmtNum(res.ozono_temp_r, 2)}, n = ${Number(res.ozono_temp_n).toLocaleString("es-AR")})`,
     },
   ];
 
@@ -78,7 +86,7 @@ function renderCharts(data) {
       fill: "+1",
     },
     {
-      label: "Rango habitual (80 %)",
+      label: "Rango habitual ERA5 (80 %)",
       data: serie.map((d) => d.t_clim_p10),
       borderColor: "transparent",
       backgroundColor: COLORES.banda,
@@ -86,7 +94,7 @@ function renderCharts(data) {
       fill: false,
     },
     {
-      label: "Mediana 1991–2020",
+      label: "Mediana ERA5 1991–2020",
       data: serie.map((d) => d.t_clim_p50),
       borderColor: COLORES.gris,
       borderWidth: 1.4,
@@ -112,11 +120,12 @@ function renderCharts(data) {
   ];
   if (serie.some((d) => d.t_smn_aero != null)) {
     tempDatasets.push({
-      label: "SMN Jujuy Aero",
+      label: "SMN Jujuy Aero (estación, +5,4 °C vs ERA5)",
       data: serie.map((d) => d.t_smn_aero),
       borderColor: COLORES.negro,
       borderWidth: 1.8,
       pointRadius: 1.5,
+      hidden: true,
     });
   }
   new Chart(document.getElementById("chartTemp"), {
@@ -229,18 +238,19 @@ async function tryFetchJson(url) {
 }
 
 async function renderMap(data) {
-  const map = L.map("map").setView([-23.6, -65.3], 8);
+  const map = L.map("map");
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",
     maxZoom: 16,
   }).addTo(map);
 
   const badges = [];
+  const bounds = L.latLngBounds(data.estaciones.map((e) => [e.lat, e.lon]));
   const deptos =
     (await tryFetchJson("data/departamentos.geojson")) ||
     (await tryFetchJson("../qgis/capas/departamentos.geojson"));
   if (deptos) {
-    L.geoJSON(deptos, {
+    const deptosLayer = L.geoJSON(deptos, {
       style: (f) => ({
         color: "#163a66",
         weight: 1.2,
@@ -249,16 +259,17 @@ async function renderMap(data) {
       }),
       onEachFeature: (f, layer) => {
         const p = f.properties || {};
+        const pob = p.pob_cerca_cauce != null ? Number(p.pob_cerca_cauce).toLocaleString("es-AR") : "s/d";
+        const pct = p.pct_cerca_cauce != null ? fmtNum(p.pct_cerca_cauce, 1) : "s/d";
         layer.bindPopup(
-          `<strong>${p.nombre || "Departamento"}</strong><br>Población cerca de cauce: ${p.pob_cerca_cauce ?? "s/d"} (${p.pct_cerca_cauce ?? "s/d"} %)`
+          `<strong>${p.nombre || "Departamento"}</strong><br>Población cerca de cauce: ${pob} (${pct} %)`
         );
       },
     })
       .addTo(map)
       .bringToBack();
-    badges.push('<span class="badge ok">QGIS departamentos integrado</span>');
-  } else {
-    badges.push('<span class="badge">QGIS: listo para docs/data/departamentos.geojson</span>');
+    bounds.extend(deptosLayer.getBounds());
+    badges.push('<span class="badge ok">Capa de departamentos (QGIS)</span>');
   }
 
   for (const est of data.estaciones) {
@@ -284,11 +295,11 @@ async function renderMap(data) {
     })
       .addTo(map)
       .bindPopup(`<strong>${estacionPropia.nombre || "Estación propia"}</strong>`);
+    bounds.extend([estacionPropia.lat, estacionPropia.lon]);
     badges.push('<span class="badge ok">Estación propia activa</span>');
-  } else {
-    badges.push('<span class="badge">Estación propia: listo para docs/data/estacion_propia.json</span>');
   }
 
+  map.fitBounds(bounds, { padding: [26, 26] });
   document.getElementById("integrationBadges").innerHTML = badges.join("");
   document.getElementById("mapStatus").textContent =
     `${data.estaciones.length} puntos de monitoreo activos en Jujuy.`;
