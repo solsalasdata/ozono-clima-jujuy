@@ -52,3 +52,7 @@ Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directam
 - ERA5, Copernicus Climate Change Service (ECMWF), por la copia abierta ARCO-ERA5 de Google. Contiene información modificada de Copernicus; ni la Comisión Europea ni el ECMWF son responsables de su uso.
 - GFS y GHCN-Daily, NOAA.
 - Límites de países: Natural Earth.
+
+## Licencia
+
+El código se publica bajo la [licencia MIT](LICENSE). Los datos de origen conservan las condiciones de cada fuente.
