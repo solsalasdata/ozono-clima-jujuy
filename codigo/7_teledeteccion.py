@@ -1,4 +1,4 @@
-"""Etapa 2: Teledetección y productos satelitales — UV/ozono (CAMS), catálogo STAC (Landsat/Sentinel-5P) y NASA POWER (GEOS-IT)."""
+"""Etapa 2 (avance): modelo CAMS (UV y ozono superficial), catálogo STAC (Landsat/Sentinel-5P) y NASA POWER (GEOS-IT)."""
 import pandas as pd
 import requests
 from comun import DATOS, PUNTOS
@@ -51,7 +51,10 @@ def descargar_nasa_power():
 
 
 def descargar_uv_ozono():
-    """Descarga índice UV horario y ozono superficial (CAMS vía Open-Meteo) y resume valores diarios."""
+    """Descarga índice UV y ozono a nivel del suelo (modelo CAMS vía Open-Meteo, no observación satelital).
+
+    Nota: `ozono_sup_*` es ozono troposférico/superficial (µg/m³), distinto de la columna total estratosférica (DU).
+    """
     lat, lon = PUNTOS["jujuy"]
     params = {
         "latitude": lat,
@@ -139,7 +142,7 @@ def main():
 
     uv = descargar_uv_ozono()
     uv.to_csv(DATOS / "uv_ozono_diario.csv", index=False)
-    print(f"UV/Ozono guardado: {len(uv)} días; UV máximo = {uv['uv_max'].max():.1f}")
+    print(f"UV/ozono superficial (modelo CAMS) guardado: {len(uv)} días; UV máximo estimado = {uv['uv_max'].max():.1f}")
 
     stac = consultar_catalogo_stac()
     stac.to_csv(DATOS / "catalogo_satelital_stac.csv", index=False)

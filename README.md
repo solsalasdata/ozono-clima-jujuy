@@ -52,6 +52,9 @@ Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directam
 - ERA5, Copernicus Climate Change Service (ECMWF), por la copia abierta ARCO-ERA5 de Google. Contiene información modificada de Copernicus; ni la Comisión Europea ni el ECMWF son responsables de su uso.
 - GFS y GHCN-Daily, NOAA.
 - Límites de países: Natural Earth.
+- Índice UV y ozono superficial (a nivel del suelo): modelo CAMS (Copernicus Atmosphere Monitoring Service / ECMWF) vía [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CC BY 4.0, uso no comercial; son estimaciones de modelo, no observaciones satelitales).
+- Precipitación y temperatura diaria de asimilación: [NASA POWER](https://power.larc.nasa.gov/) (dominio público / NASA Langley Research Center; producto `PRECTOTCORR` de asimilación `MERRA2`/`GEOSIT`).
+- Catálogo de escenas Landsat Collection 2 Level-2 (USGS/NASA, dominio público) y Sentinel-5P L2 (ESA/Copernicus, acceso abierto): [Microsoft Planetary Computer STAC](https://planetarycomputer.microsoft.com/docs/overview/about).
 
 ## Licencia
 
