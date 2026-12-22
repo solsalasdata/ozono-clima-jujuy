@@ -1,7 +1,9 @@
 """Tests unitarios y de integridad de datos para ozono-clima-jujuy."""
+import importlib
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 import comun
 
@@ -49,8 +51,21 @@ def test_esquema_lluvia_historica():
 def test_esquema_smn_si_existe():
     ruta = DATOS / "smn_jujuy_nov_dic_2026.csv"
     if not ruta.exists():
-        return
+        pytest.skip("datos/smn_jujuy_nov_dic_2026.csv no está presente en esta rama")
     df = pd.read_csv(ruta)
     for col in ("fecha", "estacion", "t15_c", "lluvia_24h_12z_mm"):
         assert col in df.columns
     assert {"jujuy_aero", "jujuy_unju", "la_quiaca"}.issubset(set(df["estacion"].unique()))
+
+
+def test_decodificar_rrr_synop():
+    if not (RAIZ / "codigo" / "6_validar_smn.py").exists():
+        pytest.skip("codigo/6_validar_smn.py aún no está en esta rama (ver PR #10)")
+    mod = importlib.import_module("6_validar_smn")
+    dec = mod.decodificar_rrr_synop
+    assert dec("000") == 0.0
+    assert dec("990") == 0.0  # traza
+    assert dec("991") == 0.1
+    assert dec("997") == 0.7
+    assert dec("022") == 22.0
+    assert dec("989") == 989.0
