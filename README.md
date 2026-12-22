@@ -36,7 +36,7 @@ Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directam
 
 ## Validación en superficie (SMN)
 
-Las estaciones oficiales del SMN confirman el pico de calor de diciembre (máximas a las 15 h de 34,8 °C en Jujuy Aero y 32,8 °C en Jujuy U.N. el 18/12; r = 0,95 con ERA5 en nov–dic 2026) y resuelven la discrepancia de lluvia del 8 al 15/12/2026: los reportes SYNOP de 24 h (día pluviométrico 12Z–12Z) registraron **22,7 mm en Jujuy U.N. (87043)**, **19,0 mm en Jujuy Aero (87046)** y **0,0 mm en La Quiaca (87007)**, en línea con GFS (30 mm) y mostrando una fuerte sobreestimación de ERA5 (228 mm en la misma ventana 12Z–12Z del 8 al 14/12). En el histórico GHCN-Daily (1991–2025, 7 años con ≥ 7 días completos), ERA5 ya duplicaba en promedio la lluvia medida (93,8 vs 42,8 mm).
+Las estaciones oficiales del SMN confirman el pico de calor de diciembre (máximas a las 15 h de 34,8 °C en Jujuy Aero y 32,8 °C en Jujuy U.N. el 18/12; r = 0,95 con ERA5 en nov–dic 2026) y resuelven la discrepancia de lluvia del 8 al 15/12/2026: los reportes SYNOP de 24 h (día pluviométrico 12Z–12Z) registraron **22,7 mm en Jujuy U.N. (87043)**, **19,0 mm en Jujuy Aero (87046)** y **0,0 mm en La Quiaca (87007)**, en línea con GFS (30 mm) y mostrando una fuerte sobreestimación de ERA5 (228 mm en la misma ventana 12Z–12Z del 8 al 14/12). En el histórico GHCN-Daily (1991–2025, 7 años con ≥ 7 días observados), ERA5 ya duplicaba en promedio la tasa diaria de lluvia medida (12,0 vs 6,0 mm/día).
 
 ![Validación SMN de temperatura y lluvia](graficos/5_validacion_smn_lluvia.png)
 

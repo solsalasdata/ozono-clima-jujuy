@@ -92,9 +92,11 @@ def calcular_resumen(datos_dir=DATOS):
         comp = gl[gl["dias_ghcn"] >= 7]
         if len(comp):
             resumen["ghcn_lluvia_n_anios"] = len(comp)
-            resumen["ghcn_lluvia_media_mm"] = round(float(comp["ghcn_mm"].mean()), 1)
-            resumen["ghcn_lluvia_era5_media_mm"] = round(float(comp["era5_mm"].mean()), 1)
-            resumen["ghcn_lluvia_ratio_era5_ghcn"] = round(float(comp["era5_mm"].mean() / comp["ghcn_mm"].mean()), 2)
+            resumen["ghcn_lluvia_media_mm_dia"] = round(float(comp["ghcn_mm_dia"].mean()), 1)
+            resumen["ghcn_lluvia_era5_media_mm_dia"] = round(float(comp["era5_mm_dia"].mean()), 1)
+            resumen["ghcn_lluvia_ratio_era5_ghcn"] = round(
+                float(comp["era5_mm_dia"].mean() / comp["ghcn_mm_dia"].mean()), 2
+            )
 
     return resumen, t
 
@@ -171,7 +173,7 @@ def main():
     if "ghcn_lluvia_ratio_era5_ghcn" in res:
         print(
             f"GHCN-Daily lluvia histórica 8-15 dic (n = {res['ghcn_lluvia_n_anios']} años con >=7 días): "
-            f"media GHCN = {res['ghcn_lluvia_media_mm']:.1f} mm vs ERA5 = {res['ghcn_lluvia_era5_media_mm']:.1f} mm "
+            f"media GHCN = {res['ghcn_lluvia_media_mm_dia']:.1f} mm/día vs ERA5 = {res['ghcn_lluvia_era5_media_mm_dia']:.1f} mm/día "
             f"(ratio ERA5/GHCN = {res['ghcn_lluvia_ratio_era5_ghcn']:.2f}x)"
         )
 

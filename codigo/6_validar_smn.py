@@ -191,9 +191,14 @@ def construir_validacion_lluvia_ghcn():
     por_anio = m.groupby(m["dt"].dt.year).agg(ghcn_mm=("mm", "sum"), dias_ghcn=("mm", "count"))
     era = pd.read_csv(DATOS / "lluvia_8a15dic.csv", index_col=0)["mm"].rename("era5_mm")
     comp = por_anio.join(era, how="inner").reset_index().rename(columns={"dt": "anio"})
+    dias_era5 = 188 / 24  # ventana de 188 h usada en 2_descargar_lluvia_historica.py
     comp["ghcn_mm"] = comp["ghcn_mm"].round(1)
     comp["era5_mm"] = comp["era5_mm"].round(1)
-    comp["ratio_era5_ghcn"] = (comp["era5_mm"] / comp["ghcn_mm"].replace(0, float("nan"))).round(2)
+    comp["ghcn_mm_dia"] = (comp["ghcn_mm"] / comp["dias_ghcn"]).round(2)
+    comp["era5_mm_dia"] = (comp["era5_mm"] / dias_era5).round(2)
+    comp["ratio_era5_ghcn_dia"] = (
+        comp["era5_mm_dia"] / comp["ghcn_mm_dia"].replace(0, float("nan"))
+    ).round(2)
     return comp
 
 
