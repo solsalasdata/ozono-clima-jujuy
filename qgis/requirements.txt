@@ -1,0 +1,8 @@
+geopandas>=1.0
+numpy
+pandas
+pyarrow
+rasterio
+requests
+scipy
+shapely>=2.1
