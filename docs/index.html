@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ozono y clima en Jujuy — Tablero abierto</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="eyebrow">Datos abiertos · ERA5 · GFS · SMN · QGIS</p>
+      <h1>Ozono, calor y lluvia en Jujuy</h1>
+      <p class="subtitle">
+        ¿El calor extremo y los cambios bruscos de diciembre de 2026 tienen relación con la capa de ozono?
+        Los datos de 1991–2026 muestran que no: la temperatura explica apenas el <strong>1,3 %</strong> de la variación del ozono sobre Jujuy y el agujero no llegó a la provincia.
+      </p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpis" id="kpis" aria-label="Indicadores principales"></section>
+
+    <section class="grid-2">
+      <article class="card">
+        <h2>Temperatura a las 15 h (°C)</h2>
+        <p class="card-note">Rango habitual 1991–2020 (p10–p90), ERA5, GFS ajustado y observaciones SMN cuando están disponibles.</p>
+        <div class="chart-wrap"><canvas id="chartTemp"></canvas></div>
+      </article>
+
+      <article class="card">
+        <h2>Lluvia diaria del 8 al 15/12/2026 (mm)</h2>
+        <p class="card-note">Contraste entre ERA5, GFS y estaciones SMN (cuando los datos de validación están cargados).</p>
+        <div class="chart-wrap"><canvas id="chartRain"></canvas></div>
+      </article>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <h2>Ozono total sobre Jujuy (DU)</h2>
+        <p class="card-note">Umbral de agujero en 220 DU. El mínimo de la temporada 2026 sobre Jujuy fue de 253 DU.</p>
+        <div class="chart-wrap"><canvas id="chartOzone"></canvas></div>
+      </article>
+
+      <article class="card">
+        <h2>Ozono vs temperatura (1991–2026)</h2>
+        <p class="card-note">1.116 días de noviembre y diciembre: desvíos diarios respecto del promedio calendario.</p>
+        <div class="chart-wrap"><canvas id="chartScatter"></canvas></div>
+      </article>
+    </section>
+
+    <section class="card map-card">
+      <div class="map-header">
+        <div>
+          <h2>Mapa de estaciones y capas de Jujuy</h2>
+          <p class="card-note" id="mapStatus">Cargando puntos de monitoreo…</p>
+        </div>
+        <div class="badges" id="integrationBadges"></div>
+      </div>
+      <div id="map"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Proyecto abierto <a href="https://github.com/solsalasdata/ozono-clima-jujuy" target="_blank" rel="noopener">solsalasdata/ozono-clima-jujuy</a> ·
+        Fuentes: ARCO-ERA5 (Copernicus/ECMWF), GFS y GHCN-Daily (NOAA), SMN Argentina. Código bajo licencia MIT.
+      </p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
