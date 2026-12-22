@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["codigo"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E401", "E501", "E701", "E702", "E731", "E741"]
+[tool.ruff.lint.per-file-ignores]
+"codigo/3_descargar_gfs.py" = ["F401"]
+"codigo/5_graficos.py" = ["E703", "W291"]
