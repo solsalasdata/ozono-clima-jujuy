@@ -1,5 +1,6 @@
 """Etapa 5: Exporta docs/data/resumen.json para el tablero web estático (GitHub Pages)."""
 import json
+import shutil
 
 import numpy as np
 import pandas as pd
@@ -40,9 +41,11 @@ def construir_payload(datos_dir=DATOS):
     d = pd.read_csv(datos_dir / "era5_puntos.csv", parse_dates=["time"])
     t = _serie(d, "2m_temperature")
     o = _serie(d, "total_column_ozone")
-    p_era5 = d[d["var"] == "total_precipitation"].set_index("time").jujuy
+    p_era5_h = d[d["var"] == "total_precipitation"].set_index("time").jujuy.sort_index()
+    p_era5 = p_era5_h.copy()
     p_era5.index -= pd.Timedelta(hours=4)
-    p_era5 = p_era5.resample("D").sum()["2026-11-15":"2026-12-15"]
+    # Solo días completos de 24 h (el 15/12 termina a las 23 UTC = 20 h locales)
+    p_era5 = p_era5.resample("D").sum()["2026-11-15":"2026-12-14"]
 
     gfs = pd.read_csv(datos_dir / "gfs.csv", parse_dates=["fecha"]).set_index("fecha")
     ll = pd.read_csv(datos_dir / "lluvia_8a15dic.csv", index_col=0).mm
@@ -100,6 +103,8 @@ def construir_payload(datos_dir=DATOS):
     serie_diaria = []
     for f in pd.date_range("2026-11-15", "2026-12-21"):
         fs = f.strftime("%Y-%m-%d")
+        era5_12z_sub = p_era5_h.loc[f + pd.Timedelta(hours=13) : f + pd.Timedelta(days=1, hours=12)]
+        era5_12z = float(era5_12z_sub.sum()) if len(era5_12z_sub) == 24 else None
         serie_diaria.append(
             {
                 "fecha": fs,
@@ -111,6 +116,7 @@ def construir_payload(datos_dir=DATOS):
                 "t_smn_aero": _num(smn_aero.loc[fs, "t15_c"]) if fs in smn_aero.index else None,
                 "t_smn_unju": _num(smn_unju.loc[fs, "t15_c"]) if fs in smn_unju.index else None,
                 "lluvia_era5": _num(p_era5.get(f)),
+                "lluvia_era5_12z": _num(era5_12z),
                 "lluvia_gfs": _num(gfs.lluvia.get(f)) if f in gfs.index else None,
                 "lluvia_smn_unju": _num(smn_unju.loc[fs, "lluvia_24h_12z_mm"])
                 if fs in smn_unju.index and "lluvia_24h_12z_mm" in smn_unju.columns
@@ -191,6 +197,10 @@ def main():
     DOCS_DATA.mkdir(parents=True, exist_ok=True)
     destino = DOCS_DATA / "resumen.json"
     destino.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Copiar capa QGIS dentro de docs/data/ cuando exista, para que sea servida por GitHub Pages
+    qgis_deptos = RAIZ / "qgis" / "capas" / "departamentos.geojson"
+    if qgis_deptos.exists():
+        shutil.copy2(qgis_deptos, DOCS_DATA / "departamentos.geojson")
     print(f"Exportado {destino} ({len(payload['serie_diaria'])} días, {len(payload['dispersion_ozono_temp'])} puntos)")
 
 

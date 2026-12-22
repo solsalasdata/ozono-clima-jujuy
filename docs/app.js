@@ -130,15 +130,20 @@ function renderCharts(data) {
     },
   });
 
-  // 2. Lluvia 8 al 15/12
-  const sub = serie.filter((d) => d.fecha >= "2026-12-08" && d.fecha <= "2026-12-15");
+  // 2. Lluvia 8 al 14/12 (solo días completos de 24 h; alinea ERA5 a 12Z–12Z si hay SMN)
+  const sub = serie.filter((d) => d.fecha >= "2026-12-08" && d.fecha <= "2026-12-14");
+  const tieneSmn = sub.some((d) => d.lluvia_smn_unju != null);
   const rainDatasets = [
-    { label: "ERA5", data: sub.map((d) => d.lluvia_era5 ?? 0), backgroundColor: COLORES.azul },
-    { label: "GFS", data: sub.map((d) => d.lluvia_gfs ?? 0), backgroundColor: COLORES.naranja },
+    {
+      label: tieneSmn ? "ERA5 (12Z–12Z)" : "ERA5 (04Z–04Z)",
+      data: sub.map((d) => (tieneSmn ? d.lluvia_era5_12z : d.lluvia_era5) ?? 0),
+      backgroundColor: COLORES.azul,
+    },
+    { label: "GFS (03Z–03Z)", data: sub.map((d) => d.lluvia_gfs ?? 0), backgroundColor: COLORES.naranja },
   ];
-  if (sub.some((d) => d.lluvia_smn_unju != null)) {
+  if (tieneSmn) {
     rainDatasets.push({
-      label: "SMN Jujuy U.N.",
+      label: "SMN Jujuy U.N. (12Z–12Z)",
       data: sub.map((d) => d.lluvia_smn_unju ?? 0),
       backgroundColor: COLORES.verde,
     });
@@ -230,20 +235,10 @@ async function renderMap(data) {
     maxZoom: 16,
   }).addTo(map);
 
-  for (const est of data.estaciones) {
-    L.circleMarker([est.lat, est.lon], {
-      radius: 7,
-      color: "#163a66",
-      fillColor: COLORES.naranja,
-      fillOpacity: 0.9,
-      weight: 2,
-    })
-      .addTo(map)
-      .bindPopup(`<strong>${est.nombre}</strong><br>${est.tipo}<br><small>${est.detalle}</small>`);
-  }
-
   const badges = [];
-  const deptos = await tryFetchJson("../qgis/capas/departamentos.geojson");
+  const deptos =
+    (await tryFetchJson("data/departamentos.geojson")) ||
+    (await tryFetchJson("../qgis/capas/departamentos.geojson"));
   if (deptos) {
     L.geoJSON(deptos, {
       style: (f) => ({
@@ -258,10 +253,24 @@ async function renderMap(data) {
           `<strong>${p.nombre || "Departamento"}</strong><br>Población cerca de cauce: ${p.pob_cerca_cauce ?? "s/d"} (${p.pct_cerca_cauce ?? "s/d"} %)`
         );
       },
-    }).addTo(map);
+    })
+      .addTo(map)
+      .bringToBack();
     badges.push('<span class="badge ok">QGIS departamentos integrado</span>');
   } else {
-    badges.push('<span class="badge">QGIS: listo para qgis/capas/departamentos.geojson</span>');
+    badges.push('<span class="badge">QGIS: listo para docs/data/departamentos.geojson</span>');
+  }
+
+  for (const est of data.estaciones) {
+    L.circleMarker([est.lat, est.lon], {
+      radius: 7,
+      color: "#163a66",
+      fillColor: COLORES.naranja,
+      fillOpacity: 0.9,
+      weight: 2,
+    })
+      .addTo(map)
+      .bindPopup(`<strong>${est.nombre}</strong><br>${est.tipo}<br><small>${est.detalle}</small>`);
   }
 
   const estacionPropia = await tryFetchJson("data/estacion_propia.json");
