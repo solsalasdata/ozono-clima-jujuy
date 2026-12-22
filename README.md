@@ -14,7 +14,7 @@ La pregunta inicial: ¿el calor extremo y los cambios bruscos de diciembre de 20
 | Calor | Unos 7 °C por encima de lo normal a las 15 h el 18, 20 y 21/12/2026 (margen de unos 3 °C) |
 | Tendencia | +0,5 °C por década entre 1991 y 2026, del 15/11 al 15/12 |
 | Cambios entre días | 2,7 °C en promedio en 2026; lo habitual es 3,0 °C |
-| Lluvia, 8 al 15/12 | Sin confirmar: ERA5 estima 238 mm y GFS 30 mm |
+| Lluvia, 8 al 15/12 | Confirmada por SMN (SYNOP 24 h, 12Z–12Z): 22,7 mm en Jujuy U.N. y 19,0 mm en Jujuy Aero (GFS: 30 mm; ERA5 sobreestima con 238 mm) |
 | Ozono sobre Jujuy | Mínimo de 253 DU desde septiembre de 2026 en ERA5; el umbral de agujero es 220 DU |
 
 ![Mapa del ozono total](graficos/3_mapa_ozono.png)
@@ -29,9 +29,16 @@ python 2_descargar_lluvia_historica.py   # otros 12 GB, aproximadamente
 python 3_descargar_gfs.py
 python 4_analizar.py
 python 5_graficos.py
+python 6_validar_smn.py                  # validación en superficie (SMN, SYNOP y GHCN)
 ```
 
 Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directamente. `5_graficos.py` necesita antes el paso 1, que genera los mapas.
+
+## Validación en superficie (SMN)
+
+Las estaciones oficiales del SMN confirman el pico de calor de diciembre (máximas a las 15 h de 34,8 °C en Jujuy Aero y 32,8 °C en Jujuy U.N. el 18/12; r = 0,95 con ERA5 en nov–dic 2026) y resuelven la discrepancia de lluvia del 8 al 15/12/2026: los reportes SYNOP de 24 h (día pluviométrico 12Z–12Z) registraron **22,7 mm en Jujuy U.N. (87043)**, **19,0 mm en Jujuy Aero (87046)** y **0,0 mm en La Quiaca (87007)**, en línea con GFS (30 mm) y mostrando una fuerte sobreestimación de ERA5 (228 mm en la misma ventana 12Z–12Z del 8 al 14/12). En el histórico GHCN-Daily (1991–2025, 7 años con ≥ 7 días completos), ERA5 ya duplicaba en promedio la lluvia medida (93,8 vs 42,8 mm).
+
+![Validación SMN de temperatura y lluvia](graficos/5_validacion_smn_lluvia.png)
 
 ## Límites
 
