@@ -1,0 +1,39 @@
+{
+  "overture": "2026-12-16.0",
+  "hrsl": "v1.5.18",
+  "dem": "Copernicus GLO-90",
+  "criterio": {
+    "distancia_m": 250,
+    "desnivel_m": 5
+  },
+  "poblacion": 747201,
+  "pob_cerca_cauce": 141290,
+  "solo_rios_sin_arroyos": 44778,
+  "sensibilidad": [
+    {
+      "distancia_m": 100,
+      "desnivel_m": 5,
+      "pob": 84111
+    },
+    {
+      "distancia_m": 250,
+      "desnivel_m": 3,
+      "pob": 116816
+    },
+    {
+      "distancia_m": 250,
+      "desnivel_m": 10,
+      "pob": 167616
+    },
+    {
+      "distancia_m": 500,
+      "desnivel_m": 5,
+      "pob": 221069
+    },
+    {
+      "distancia_m": 500,
+      "desnivel_m": 10,
+      "pob": 273334
+    }
+  ]
+}
