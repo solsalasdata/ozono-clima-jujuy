@@ -19,6 +19,12 @@ La pregunta inicial: ¿el calor extremo y los cambios bruscos de diciembre de 20
 
 ![Mapa del ozono total](graficos/3_mapa_ozono.png)
 
+## Mapa de riesgo de crecidas
+
+![Personas cerca de los cauces en Jujuy](graficos/4_mapa_riesgo_crecidas.png)
+
+Unas 141.000 personas viven a menos de 250 m de un río o arroyo y a no más de 5 m por encima. La mayoría está en San Salvador de Jujuy y Palpalá. El número depende mucho del criterio: va de 84.000 a 273.000 según la distancia y el desnivel, y baja a 45.000 si se cuentan solo los ríos. Sirve para elegir zonas a revisar; no es un mapa de inundación. El proyecto de QGIS, el método y sus límites están en [qgis/](qgis/README.md).
+
 ## Cómo reproducirlo
 
 ```bash
@@ -43,7 +49,7 @@ Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directam
 
 1. Validar con mediciones del SMN y pluviómetros locales.
 2. Sumar teledetección: Landsat, GPM y Sentinel-5P.
-3. Armar un mapa de riesgo en QGIS con población, altura y ríos.
+3. Mejorar el [mapa de riesgo](qgis/README.md) con los radios del censo y registros de crecidas.
 4. Instalar una estación propia con sensores de temperatura, humedad, lluvia y UV.
 5. Publicar un tablero web.
 
@@ -52,6 +58,7 @@ Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directam
 - ERA5, Copernicus Climate Change Service (ECMWF), por la copia abierta ARCO-ERA5 de Google. Contiene información modificada de Copernicus; ni la Comisión Europea ni el ECMWF son responsables de su uso.
 - GFS y GHCN-Daily, NOAA.
 - Límites de países: Natural Earth.
+- Mapa de riesgo: Overture Maps, OpenStreetMap, Copernicus DEM y HRSL. [Detalle y licencias](qgis/README.md#fuentes-y-licencias).
 - Índice UV y ozono superficial (a nivel del suelo): modelo CAMS (Copernicus Atmosphere Monitoring Service / ECMWF) vía [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CC BY 4.0, uso no comercial; son estimaciones de modelo, no observaciones satelitales).
 - Precipitación y temperatura diaria de asimilación: [NASA POWER](https://power.larc.nasa.gov/) (dominio público / NASA Langley Research Center; producto `PRECTOTCORR` de asimilación `MERRA2`/`GEOSIT`).
 - Catálogo de escenas Landsat Collection 2 Level-2 (USGS/NASA, dominio público) y Sentinel-5P L2 (ESA/Copernicus, acceso abierto): [Microsoft Planetary Computer STAC](https://planetarycomputer.microsoft.com/docs/overview/about).
