@@ -238,14 +238,14 @@ async function tryFetchJson(url) {
 }
 
 async function renderMap(data) {
-  const map = L.map("map");
+  const bounds = L.latLngBounds(data.estaciones.map((e) => [e.lat, e.lon]));
+  const map = L.map("map").fitBounds(bounds, { padding: [26, 26] });
   L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap",
     maxZoom: 16,
   }).addTo(map);
 
   const badges = [];
-  const bounds = L.latLngBounds(data.estaciones.map((e) => [e.lat, e.lon]));
   const deptos =
     (await tryFetchJson("data/departamentos.geojson")) ||
     (await tryFetchJson("../qgis/capas/departamentos.geojson"));
