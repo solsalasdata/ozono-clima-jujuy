@@ -306,7 +306,7 @@ def main():
     completos = lluvia_ghcn[lluvia_ghcn["dias_ghcn"] >= 7]
     print(
         f"GHCN lluvia 8-15 dic (1991-2025): {len(lluvia_ghcn)} años ({len(completos)} con >=7 días; "
-        f"media GHCN={completos['ghcn_mm'].mean():.1f} mm vs ERA5={completos['era5_mm'].mean():.1f} mm)"
+        f"media GHCN={completos['ghcn_mm_dia'].mean():.1f} mm/día vs ERA5={completos['era5_mm_dia'].mean():.1f} mm/día)"
     )
 
     generar_grafico_validacion(diario)
