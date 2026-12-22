@@ -36,6 +36,8 @@ El criterio cambia mucho el total:
 
 Con el criterio principal, pero contando solo los ríos y no los arroyos, son 45.000.
 
+Con los cauces del IGN en lugar de los de OpenStreetMap, el resultado es parecido: 173.000 personas con todos los cauces y 49.000 con los perennes. Unas 120.000 quedan marcadas con las dos fuentes. Se calcula con `3_contrastar_ign.py`.
+
 ## Límites
 
 - No es un modelo de inundación: no tiene en cuenta el caudal, las defensas, los desagües ni la pendiente.
@@ -62,10 +64,12 @@ Los GeoJSON están en WGS 84 (EPSG:4326) y sirven también para el tablero web.
 pip install -r qgis/requirements.txt
 python qgis/1_preparar_capas.py    # cerca de un minuto
 python qgis/2_armar_proyecto.py    # con el Python de QGIS 4
+python qgis/3_contrastar_ign.py    # opcional, unos dos minutos
 ```
 
 ## Fuentes y licencias
 
 - Límites y cauces: [Overture Maps](https://overturemaps.org), con datos de © colaboradores de OpenStreetMap. Las capas derivadas `rios.geojson`, `departamentos.geojson` y `celdas_1km.geojson` se comparten bajo [ODbL](https://opendatacommons.org/licenses/odbl/), no bajo la licencia MIT del código.
 - Altura: Copernicus DEM GLO-90. © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados.
+- Red de ríos usada para comparar: Instituto Geográfico Nacional.
 - Población: High Resolution Settlement Layer, de Meta y CIESIN (Universidad de Columbia), CC BY 4.0.

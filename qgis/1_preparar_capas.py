@@ -53,6 +53,21 @@ def cauces():
     return a[["nombre", "tipo", "geometry"]].to_crs(CRS)
 
 
+def grilla(provincia):
+    """Grilla de 100 m que cubre la provincia, alineada a celdas de 1 km."""
+    o, s, e, n = provincia.buffer(3000).bounds
+    o, n = np.floor(o / CELDA) * CELDA, np.ceil(n / CELDA) * CELDA
+    k = CELDA // PIXEL
+    return from_origin(o, n, PIXEL, PIXEL), (int(np.ceil((n - s) / CELDA)) * k, int(np.ceil((e - o) / CELDA)) * k)
+
+
+def al_cauce(lineas, z, transf):
+    """Distancia al cauce más cercano y altura por encima de él, en metros."""
+    en_cauce = rasterize(lineas, z.shape, transform=transf, all_touched=True, dtype="uint8") > 0
+    dist, (f, c) = distance_transform_edt(~en_cauce, sampling=PIXEL, return_indices=True)
+    return dist, z - z[f, c]
+
+
 def altura(transf, forma):
     z = np.full(forma, np.nan, "float32")
     for lat in range(22, 26):
@@ -89,11 +104,8 @@ def guardar(gdf, archivo, decimales=5):
 def main():
     provincia, dep = limites()
     agua = cauces()
-    o, s, e, n = provincia.buffer(3000).bounds
-    o, n = np.floor(o / CELDA) * CELDA, np.ceil(n / CELDA) * CELDA
-    k = CELDA // PIXEL
-    forma = (int(np.ceil((n - s) / CELDA)) * k, int(np.ceil((e - o) / CELDA)) * k)
-    transf = from_origin(o, n, PIXEL, PIXEL)
+    transf, forma = grilla(provincia)
+    o, n, k = transf.c, transf.f, CELDA // PIXEL
     z, pob = altura(transf, forma), poblacion(transf, forma)
     ids = rasterize(zip(dep.geometry, range(1, 17)), forma, transform=transf, dtype="uint8")
     dentro = ids > 0
@@ -109,9 +121,7 @@ def main():
                        compress="deflate", predictor=2) as t:
         t.write(fondo.round().astype("int16"), 1)
 
-    en_cauce = rasterize(agua.geometry, forma, transform=transf, all_touched=True, dtype="uint8") > 0
-    dist, (fi, co) = distance_transform_edt(~en_cauce, sampling=PIXEL, return_indices=True)
-    desnivel = z - z[fi, co]
+    dist, desnivel = al_cauce(agua.geometry, z, transf)
 
     def cerca(d, h):
         return (dist <= d) & (desnivel <= h)
@@ -161,9 +171,8 @@ def main():
         "solo_rios_sin_arroyos": None,
         "sensibilidad": [{"distancia_m": d, "desnivel_m": h, "pob": round((pob * cerca(d, h)).sum())} for d, h in ALTERNATIVAS],
     }
-    solo = rasterize(agua.geometry[agua.tipo == "río"], forma, transform=transf, all_touched=True, dtype="uint8") > 0
-    d2, (f2, c2) = distance_transform_edt(~solo, sampling=PIXEL, return_indices=True)
-    resumen["solo_rios_sin_arroyos"] = round((pob * ((d2 <= DISTANCIA) & (z - z[f2, c2] <= DESNIVEL))).sum())
+    d2, h2 = al_cauce(agua.geometry[agua.tipo == "río"], z, transf)
+    resumen["solo_rios_sin_arroyos"] = round((pob * ((d2 <= DISTANCIA) & (h2 <= DESNIVEL))).sum())
     (CAPAS / "resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(resumen, ensure_ascii=False, indent=2))
     print(dep.drop(columns="geometry").to_string(index=False))

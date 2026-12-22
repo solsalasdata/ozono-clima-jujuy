@@ -49,7 +49,7 @@ Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directam
 
 1. Validar con mediciones del SMN y pluviómetros locales.
 2. Sumar teledetección: Landsat, GPM y Sentinel-5P.
-3. Mejorar el [mapa de riesgo](qgis/README.md) con los radios del censo, los ríos del IGN y registros de crecidas.
+3. Mejorar el [mapa de riesgo](qgis/README.md) con los radios del censo y registros de crecidas.
 4. Instalar una estación propia con sensores de temperatura, humedad, lluvia y UV.
 5. Publicar un tablero web.
 
