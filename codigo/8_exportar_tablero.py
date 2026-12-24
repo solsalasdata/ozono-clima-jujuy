@@ -69,7 +69,9 @@ def construir_payload(datos_dir=DATOS):
         "tendencia_c_por_decada": round(float(reg.slope * 10), 2),
         "tendencia_p": round(float(reg.pvalue), 3),
         "lluvia_era5_8a15dic_mm": round(float(ll[2026]), 1),
+        "lluvia_era5_8a14dic_12z_mm": round(float(p_era5_h.loc["2026-12-08 13:00":"2026-12-15 12:00"].sum()), 1),
         "lluvia_gfs_8a15dic_mm": round(float(gfs.lluvia["2026-12-08":"2026-12-15"].sum()), 1),
+        "lluvia_gfs_8a14dic_mm": round(float(gfs.lluvia["2026-12-08":"2026-12-14"].sum()), 1),
         "ozono_min_jujuy_du": round(float(o["2026-09-01":].min()), 0),
         "ozono_temp_n": len(z),
         "ozono_temp_r": round(r_to, 2),
@@ -90,6 +92,9 @@ def construir_payload(datos_dir=DATOS):
         if "lluvia_24h_12z_mm" in smn.columns:
             resumen["lluvia_smn_unju_8a15dic_mm"] = round(
                 float(smn_unju.loc["2026-12-08":"2026-12-15", "lluvia_24h_12z_mm"].sum()), 1
+            )
+            resumen["lluvia_smn_unju_8a14dic_mm"] = round(
+                float(smn_unju.loc["2026-12-08":"2026-12-14", "lluvia_24h_12z_mm"].sum()), 1
             )
             resumen["lluvia_smn_aero_8a15dic_mm"] = round(
                 float(smn_aero.loc["2026-12-08":"2026-12-15", "lluvia_24h_12z_mm"].sum()), 1

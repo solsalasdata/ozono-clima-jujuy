@@ -21,15 +21,14 @@ function fmtNum(val, dec = 1) {
 }
 
 function renderKPIs(res) {
-  const lluviaSub =
-    res.lluvia_smn_unju_8a15dic_mm != null
-      ? `SMN U.N.: ${fmtNum(res.lluvia_smn_unju_8a15dic_mm, 1)} mm · GFS: ${fmtNum(res.lluvia_gfs_8a15dic_mm, 0)} mm · ERA5: ${fmtNum(res.lluvia_era5_8a15dic_mm, 0)} mm`
-      : `ERA5: ${fmtNum(res.lluvia_era5_8a15dic_mm, 1)} mm vs GFS: ${fmtNum(res.lluvia_gfs_8a15dic_mm, 1)} mm`;
+  const tieneSmn = res.lluvia_smn_unju_8a14dic_mm != null;
+  const lluviaSub = tieneSmn
+    ? `Misma ventana 12Z–12Z (8–14/12): ERA5 ${fmtNum(res.lluvia_era5_8a14dic_12z_mm, 1)} mm · GFS (06Z–06Z): ${fmtNum(res.lluvia_gfs_8a14dic_mm, 1)} mm`
+    : `ERA5 (188 h): ${fmtNum(res.lluvia_era5_8a15dic_mm, 1)} mm vs GFS (06Z–06Z): ${fmtNum(res.lluvia_gfs_8a15dic_mm, 1)} mm`;
 
-  const lluviaVal =
-    res.lluvia_smn_unju_8a15dic_mm != null
-      ? `${fmtNum(res.lluvia_smn_unju_8a15dic_mm, 1)} mm`
-      : `${fmtNum(res.lluvia_gfs_8a15dic_mm, 1)}–${fmtNum(res.lluvia_era5_8a15dic_mm, 1)} mm`;
+  const lluviaVal = tieneSmn
+    ? `${fmtNum(res.lluvia_smn_unju_8a14dic_mm, 1)} mm`
+    : `${fmtNum(res.lluvia_gfs_8a15dic_mm, 1)}–${fmtNum(res.lluvia_era5_8a15dic_mm, 1)} mm`;
 
   const cards = [
     {
@@ -43,7 +42,7 @@ function renderKPIs(res) {
       sub: `15/11 al 15/12 (p = ${fmtNum(res.tendencia_p, 3)})`,
     },
     {
-      label: "Lluvia 8 al 15/12",
+      label: tieneSmn ? "Lluvia SMN 8 al 14/12" : "Lluvia 8 al 15/12",
       value: lluviaVal,
       sub: lluviaSub,
     },
