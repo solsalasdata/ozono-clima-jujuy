@@ -19,6 +19,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy pandas scipy matplotlib requests numcodecs pytest ruff
       - name: Lint con Ruff
-        run: ruff check codigo tests
+        run: ruff check codigo tests estacion
       - name: Tests con Pytest
         run: pytest -v
