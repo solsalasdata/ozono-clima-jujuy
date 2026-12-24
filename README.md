@@ -57,7 +57,7 @@ Las estaciones oficiales del SMN confirman el pico de calor de diciembre (máxim
 1. ~~Validar con mediciones del SMN~~ (hecho con `datohorario` y SYNOP 24 h; pendiente ampliar con pluviómetros locales).
 2. Sumar teledetección: Landsat, GPM y Sentinel-5P.
 3. Mejorar el [mapa de riesgo](qgis/README.md) con los radios del censo y registros de crecidas.
-4. Instalar una estación propia con sensores de temperatura, humedad, lluvia y UV.
+4. Armar la [estación propia](estacion/README.md) con sensores de temperatura, humedad, lluvia y UV. El diseño y el programa ya están; falta el equipo.
 5. Publicar un tablero web.
 
 ## Fuentes
