@@ -147,7 +147,7 @@ function renderCharts(data) {
       data: sub.map((d) => (tieneSmn ? d.lluvia_era5_12z : d.lluvia_era5) ?? 0),
       backgroundColor: COLORES.azul,
     },
-    { label: "GFS (03Z–03Z)", data: sub.map((d) => d.lluvia_gfs ?? 0), backgroundColor: COLORES.naranja },
+    { label: "GFS (06Z–06Z)", data: sub.map((d) => d.lluvia_gfs ?? 0), backgroundColor: COLORES.naranja },
   ];
   if (tieneSmn) {
     rainDatasets.push({
