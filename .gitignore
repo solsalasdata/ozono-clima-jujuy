@@ -3,3 +3,4 @@ datos/crudos/
 .env
 .venv/
 *.aux.xml
+estacion/firmware/config.py
