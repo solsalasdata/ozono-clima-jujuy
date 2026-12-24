@@ -38,7 +38,7 @@ python 5_graficos.py
 python 6_validar_smn.py                  # validación en superficie (SMN, SYNOP y GHCN)
 ```
 
-Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directamente. `5_graficos.py` necesita antes el paso 1, que genera los mapas.
+Los CSV ya están en `datos/`, así que `4_analizar.py` se puede correr directamente. `5_graficos.py` también: la primera vez baja unos pocos MB para el mapa de ozono y los límites de países, y los guarda en `datos/crudos/`.
 
 ## Validación en superficie (SMN)
 

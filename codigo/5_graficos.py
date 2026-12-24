@@ -1,11 +1,34 @@
 """Los tres gráficos del informe."""
-from comun import CRUDOS, DATOS, GRAFICOS
+import datetime as dt
+import json
+from comun import CRUDOS, DATOS, GRAFICOS, KG_M2_POR_DU, OZONO, campo
 import requests
 import numpy as np,pandas as pd,matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 A,N,G,INK='#2a78d6','#eb6834','#c9c8c2','#33332f'
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10.5,'text.color':INK,'axes.labelcolor':INK,'xtick.color':INK,'ytick.color':INK,'axes.edgecolor':'#bbb','axes.spines.top':False,'axes.spines.right':False,'axes.grid':True,'grid.color':'#ecebe6','axes.axisbelow':True})
 O=str(GRAFICOS)+'/'
+PAISES='https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson'
+
+
+def ozono(fecha):
+    """Ozono total (DU) a las 15 h de Argentina. Si falta el archivo, baja solo ese campo (unos 4 MB)."""
+    archivo = CRUDOS / f"o3_{fecha}.npy"
+    if not archivo.exists():
+        np.save(archivo, campo(OZONO, dt.datetime.strptime(fecha, "%Y%m%d").replace(hour=18)) / KG_M2_POR_DU)
+    return np.load(archivo)
+
+
+def paises():
+    """Límites de países de Natural Earth, guardados después de la primera descarga."""
+    archivo = CRUDOS / "ne_110m_paises.geojson"
+    if not archivo.exists():
+        respuesta = requests.get(PAISES, timeout=60)
+        respuesta.raise_for_status()
+        archivo.write_bytes(respuesta.content)
+    return json.loads(archivo.read_text(encoding="utf-8"))
+
+
 d=pd.read_csv(DATOS/'era5_puntos.csv',parse_dates=['time']); S=lambda v,c='jujuy':(lambda x:x.set_axis(x.index.normalize()))(d[d['var']==v].set_index('time')[c])
 t=S('2m_temperature'); o=S('total_column_ozone'); p=d[d['var']=='total_precipitation'].set_index('time').jujuy; p.index-=pd.Timedelta(hours=4); p=p.resample('D').sum()['2026-11-15':'2026-12-14']
 g=pd.read_csv(DATOS/'gfs.csv',parse_dates=['fecha']).set_index('fecha'); bt=(g.t15-t).mean(); bo=(g.o3-o).mean()
@@ -26,9 +49,9 @@ z=pd.DataFrame({'t':t,'o':o}).dropna(); z=z[z.index.strftime('%m-%d')>='11-15'];
 fig,a=plt.subplots(figsize=(7.5,5)); a.scatter(z.t,z.o,s=16,color=A,alpha=.35,lw=0); f=np.polyfit(z.t,z.o,1); xx=np.array([z.t.min(),z.t.max()]); a.plot(xx,np.polyval(f,xx),color=N,lw=2)
 a.set_xlabel('Temperatura: diferencia con lo normal (°C)'); a.set_ylabel('Ozono: diferencia con lo normal (DU)'); a.set_title(f'{len(z)} días, 1991-2026: la temperatura explica el {r*r*100:.1f} % del ozono'.replace('.',','),loc='left',fontweight='bold',fontsize=11); fig.tight_layout(); fig.savefig(O+'2_ozono_vs_temperatura.png',dpi=150); plt.close()
 # mapa
-gj=requests.get('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson',timeout=60).json(); fig,axs=plt.subplots(1,2,figsize=(9.5,5.4),sharey=True); cm=LinearSegmentedColormap.from_list('b',['#0d366b','#2a78d6','#86b6ef','#e8f1fc'])
+gj=paises(); fig,axs=plt.subplots(1,2,figsize=(9.5,5.4),sharey=True); cm=LinearSegmentedColormap.from_list('b',['#0d366b','#2a78d6','#86b6ef','#e8f1fc'])
 for a,f,tt in zip(axs,('20260918','20261215'),('18 de septiembre de 2026','15 de diciembre de 2026')):
-    F=np.load(CRUDOS/f'o3_{f}.npy'); la=slice(400,721); X=np.arange(1080,1361)*.25-360; Y=90-np.arange(400,721)*.25; F=F[la,1080:1361]
+    F=ozono(f); la=slice(400,721); X=np.arange(1080,1361)*.25-360; Y=90-np.arange(400,721)*.25; F=F[la,1080:1361]
     m=a.pcolormesh(X,Y,F,cmap=cm,vmin=120,vmax=360,shading='nearest',rasterized=True); a.contour(X,Y,F,levels=[220],colors=N,linewidths=2)
     for ft in gj['features']:
         q=ft['geometry']; 
