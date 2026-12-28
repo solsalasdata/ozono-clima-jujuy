@@ -38,12 +38,29 @@ Con el criterio principal, pero contando solo los ríos y no los arroyos, son 45
 
 Con los cauces del IGN en lugar de los de OpenStreetMap, el resultado es parecido: 173.000 personas con todos los cauces y 49.000 con los perennes. Unas 120.000 quedan marcadas con las dos fuentes. Se calcula con `3_contrastar_ign.py`.
 
+### Contraste con el censo
+
+`4_contrastar_censo.py` repite la cuenta con los datos del INDEC: los habitantes de cada radio censal de 2010 se reparten entre sus zonas pobladas y se ajustan al total de 2022 de cada departamento. Así, la población suma las 811.611 personas del Censo 2022.
+
+- **El total casi no cambia:** 141.000 personas cerca de un cauce, igual que con el criterio principal. Es en parte una coincidencia: si solo se ajusta la estimación original a los totales de 2022, da 153.000.
+- **El reparto por departamento sí cambia.** Conviene mirar las dos cuentas antes de priorizar una zona:
+
+| Departamento | Estimación original | Con el censo |
+| --- | ---: | ---: |
+| Doctor Manuel Belgrano | 77.900 | 77.600 |
+| Palpalá | 22.300 | 28.800 |
+| San Pedro | 9.400 | 7.200 |
+| Yavi | 5.200 | 2.600 |
+| El Carmen | 4.100 | 1.000 |
+
+La diferencia viene de que la estimación original ubica a más gente en radios rurales que el censo de 2010. Ninguna de las dos es exacta: el censo por radio no refleja los barrios que crecieron después de 2010. La tabla completa está en `capas/contraste_censo.csv`.
+
 ## Límites
 
 - No es un modelo de inundación: no tiene en cuenta el caudal, las defensas, los desagües ni la pendiente.
 - Se usa el cauce más cercano en línea recta, que puede no ser el que desborda en ese lugar.
 - El modelo de altura incluye techos y árboles, y su error es parecido al desnivel de 5 m que se usa.
-- La población es una estimación: suma 747.000 personas, un 8 % menos que las [811.611 del Censo 2022](https://www.todojujuy.com/jujuy/censo-2022-jujuy-tiene-811611-habitantes-n242674).
+- La población es una estimación: suma 747.000 personas, un 8 % menos que las [811.611 del Censo 2022](https://www.indec.gob.ar/ftp/cuadros/poblacion/c2022_jujuy_est_c1_10.xlsx). Ver el contraste con el censo.
 - Los cauces vienen de OpenStreetMap, que no cubre todas las zonas con el mismo detalle.
 - Falta contrastarlo con crecidas registradas.
 
@@ -65,6 +82,7 @@ pip install -r qgis/requirements.txt
 python qgis/1_preparar_capas.py    # cerca de un minuto
 python qgis/2_armar_proyecto.py    # con el Python de QGIS 4
 python qgis/3_contrastar_ign.py    # opcional, unos dos minutos
+python qgis/4_contrastar_censo.py  # opcional, cerca de un minuto
 ```
 
 ## Fuentes y licencias
@@ -72,4 +90,5 @@ python qgis/3_contrastar_ign.py    # opcional, unos dos minutos
 - Límites y cauces: [Overture Maps](https://overturemaps.org), con datos de © colaboradores de OpenStreetMap. Las capas derivadas `rios.geojson`, `departamentos.geojson` y `celdas_1km.geojson` se comparten bajo [ODbL](https://opendatacommons.org/licenses/odbl/), no bajo la licencia MIT del código.
 - Altura: Copernicus DEM GLO-90. © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA; todos los derechos reservados.
 - Red de ríos usada para comparar: Instituto Geográfico Nacional.
+- Radios censales de 2010 y población de 2022, usados para comparar: INDEC, 2015, *Unidades Geoestadísticas. Cartografía y códigos geográficos del Sistema Estadístico Nacional*, y Censo 2022, cuadro 1.10. La cartografía no se incluye en el repositorio: el INDEC prohíbe comercializarla.
 - Población: High Resolution Settlement Layer, de Meta y CIESIN (Universidad de Columbia), CC BY 4.0.
