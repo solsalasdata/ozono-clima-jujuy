@@ -81,19 +81,28 @@ def altura(transf, forma):
     return z
 
 
-def poblacion(transf, forma):
-    """Suma las personas de cada píxel de 30 m en la grilla de trabajo, sin interpolar."""
+def puntos_poblacion():
+    """Coordenadas (en CRS) y personas de cada píxel poblado de 30 m."""
     with rasterio.open(HRSL) as s:
         v = from_bounds(*CAJA, s.transform).round_offsets().round_lengths()
         p, tp = np.nan_to_num(s.read(1, window=v)), s.window_transform(v)
     f, c = np.nonzero(p > 0)
     x, y = transformar(4326, CRS, *rasterio.transform.xy(tp, f, c))
-    col = np.floor((np.array(x) - transf.c) / PIXEL).astype(int)
-    fil = np.floor((transf.f - np.array(y)) / PIXEL).astype(int)
+    return np.array(x), np.array(y), p[f, c]
+
+
+def a_grilla(x, y, p, transf, forma):
+    """Suma las personas de cada punto en la grilla de trabajo, sin interpolar."""
+    col = np.floor((x - transf.c) / PIXEL).astype(int)
+    fil = np.floor((transf.f - y) / PIXEL).astype(int)
     ok = (fil >= 0) & (fil < forma[0]) & (col >= 0) & (col < forma[1])
     total = np.zeros(forma)
-    np.add.at(total, (fil[ok], col[ok]), p[f, c][ok])
+    np.add.at(total, (fil[ok], col[ok]), p[ok])
     return total
+
+
+def poblacion(transf, forma):
+    return a_grilla(*puntos_poblacion(), transf, forma)
 
 
 def guardar(gdf, archivo, decimales=5):
