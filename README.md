@@ -59,6 +59,7 @@ Las estaciones oficiales del SMN confirman el pico de calor de diciembre (máxim
 3. Mejorar el [mapa de riesgo](qgis/README.md) con los radios del censo y registros de crecidas.
 4. Armar la [estación propia](estacion/README.md) con sensores de temperatura, humedad, lluvia y UV. El diseño y el programa ya están; falta el equipo.
 5. Publicar un tablero web.
+6. Automatizar un aviso diario con n8n (pronóstico Open-Meteo, Postgres y alerta solo si hay umbral): [`automatizacion/n8n/`](automatizacion/n8n/README.md).
 
 ## Fuentes
 
@@ -67,6 +68,7 @@ Las estaciones oficiales del SMN confirman el pico de calor de diciembre (máxim
 - Límites de países: Natural Earth.
 - Mapa de riesgo: Overture Maps, OpenStreetMap, Copernicus DEM y HRSL. [Detalle y licencias](qgis/README.md#fuentes-y-licencias).
 - Índice UV y ozono superficial (a nivel del suelo): modelo CAMS (Copernicus Atmosphere Monitoring Service / ECMWF) vía [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CC BY 4.0, uso no comercial; son estimaciones de modelo, no observaciones satelitales).
+- Pronóstico diario de temperatura y lluvia para la automatización: [Open-Meteo Forecast API](https://open-meteo.com/en/docs) (sin API key; modelo, no estación SMN). Detalle en [`automatizacion/n8n/`](automatizacion/n8n/README.md).
 - Precipitación y temperatura diaria de asimilación: [NASA POWER](https://power.larc.nasa.gov/) (dominio público / NASA Langley Research Center; producto `PRECTOTCORR` de asimilación `MERRA2`/`GEOSIT`).
 - Catálogo de escenas Landsat Collection 2 Level-2 (USGS/NASA, dominio público) y Sentinel-5P L2 (ESA/Copernicus, acceso abierto): [Microsoft Planetary Computer STAC](https://planetarycomputer.microsoft.com/docs/overview/about).
 
