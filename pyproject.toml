@@ -1,6 +1,9 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["codigo"]
+pythonpath = ["codigo", "automatizacion/n8n"]
+markers = [
+    "integration: pruebas que consultan APIs públicas sin secretos",
+]
 
 [tool.ruff]
 target-version = "py311"

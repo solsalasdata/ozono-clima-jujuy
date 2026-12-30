@@ -1,0 +1,477 @@
+{
+  "name": "Alertas diarias clima y ozono Jujuy",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Alertas Jujuy\nCorre a las 08:00 (hora de Jujuy).\nMeteo: Open-Meteo Forecast, respaldo GFS, ultimo respaldo MET Norway.\nUV y ozono: Open-Meteo Air Quality (CAMS).\nGuarda siempre en Postgres.\nTelegram y email vienen desactivados hasta cargar credenciales.",
+        "height": 300,
+        "width": 340
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000002",
+      "name": "Schedule diario 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-000000000003",
+      "name": "Probar ahora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=-24.25&longitude=-65.25&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&hourly=precipitation&timezone=America%2FArgentina%2FJujuy&forecast_days=1",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000004",
+      "name": "Open-Meteo pronostico",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        80,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a1b2c3d4-0001-4000-8000-00000000000c-c",
+              "leftValue": "={{ Boolean($json.daily && $json.daily.temperature_2m_max) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-00000000000c",
+      "name": "Pronostico Open-Meteo OK",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/gfs?latitude=-24.25&longitude=-65.25&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&hourly=precipitation&timezone=America%2FArgentina%2FJujuy&forecast_days=1",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-00000000000d",
+      "name": "Open-Meteo GFS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        460
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a1b2c3d4-0001-4000-8000-00000000000e-c",
+              "leftValue": "={{ Boolean($json.daily && $json.daily.temperature_2m_max) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-00000000000e",
+      "name": "GFS OK",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        740,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=-24.25&lon=-65.25",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "ozono-clima-jujuy/1.0 (automatizacion n8n; datos abiertos)"
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-00000000000f",
+      "name": "MET Norway",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        600
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=-24.25&longitude=-65.25&hourly=uv_index,ozone&timezone=America%2FArgentina%2FJujuy&forecast_days=1",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000005",
+      "name": "Open-Meteo calidad del aire",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function nodoJson(nombre) {\n  try {\n    return $(nombre).first().json;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction openMeteoOk(j) {\n  return j && !j.error && j.daily && j.daily.temperature_2m_max && j.hourly && j.hourly.precipitation;\n}\n\nfunction numeros(valores) {\n  return (valores || []).filter((v) => v !== null && v !== undefined).map(Number);\n}\n\nfunction lluviaMaxima12h(serie) {\n  const xs = numeros(serie);\n  if (!xs.length) return 0;\n  if (xs.length < 12) return Math.round(xs.reduce((a, b) => a + b, 0) * 100) / 100;\n  let max = 0;\n  for (let i = 0; i <= xs.length - 12; i++) {\n    const suma = xs.slice(i, i + 12).reduce((a, b) => a + b, 0);\n    if (suma > max) max = suma;\n  }\n  return Math.round(max * 100) / 100;\n}\n\nfunction desdeOpenMeteo(j, fuente) {\n  return {\n    fuente,\n    fecha: j.daily.time[0],\n    tmax: j.daily.temperature_2m_max[0],\n    tmin: j.daily.temperature_2m_min[0],\n    lluviaHoraria: j.hourly.precipitation || [],\n    daily: j.daily,\n  };\n}\n\nfunction desdeMetNorway(j) {\n  const serie = (((j || {}).properties || {}).timeseries) || [];\n  if (!serie.length) return null;\n  // Jujuy no usa horario de verano: UTC-3 todo el año.\n  const ahora = new Date();\n  const localMs = ahora.getTime() - 3 * 3600 * 1000;\n  const local = new Date(localMs);\n  const fecha = local.toISOString().slice(0, 10);\n  const temps = [];\n  const lluvia = [];\n  for (const paso of serie) {\n    const t = new Date(paso.time);\n    const localPaso = new Date(t.getTime() - 3 * 3600 * 1000);\n    if (localPaso.toISOString().slice(0, 10) !== fecha) continue;\n    const temp = (((paso.data || {}).instant || {}).details || {}).air_temperature;\n    if (temp !== undefined && temp !== null) temps.push(Number(temp));\n    const p = ((((paso.data || {}).next_1_hours || {}).details || {}).precipitation_amount);\n    lluvia.push(p === undefined || p === null ? 0 : Number(p));\n  }\n  if (!temps.length) return null;\n  return {\n    fuente: 'met-norway',\n    fecha,\n    tmax: Math.max(...temps),\n    tmin: Math.min(...temps),\n    lluviaHoraria: lluvia,\n    daily: { time: [fecha], temperature_2m_max: [Math.max(...temps)], temperature_2m_min: [Math.min(...temps)] },\n  };\n}\n\nconst forecast = nodoJson('Open-Meteo pronostico');\nconst gfs = nodoJson('Open-Meteo GFS');\nconst metno = nodoJson('MET Norway');\nlet meteo = null;\nif (openMeteoOk(forecast)) meteo = desdeOpenMeteo(forecast, 'open-meteo-forecast');\nelse if (openMeteoOk(gfs)) meteo = desdeOpenMeteo(gfs, 'open-meteo-gfs');\nelse meteo = desdeMetNorway(metno);\nif (!meteo) throw new Error('No hubo pronostico usable de Open-Meteo ni de MET Norway');\n\nconst aire = nodoJson('Open-Meteo calidad del aire') || $input.first().json;\nif (!aire || aire.error || !aire.hourly) {\n  throw new Error('Open-Meteo calidad del aire no devolvio datos');\n}\n\nconst UMBRAL_CALOR_TMAX_C = 34.5;\nconst UMBRAL_LLUVIA_12H_MM = 30;\nconst UMBRAL_UV = 11;\nconst UMBRAL_OZONO_UGM3 = 100;\n\nconst tmax = meteo.tmax;\nconst tmin = meteo.tmin;\nconst lluviaHoraria = meteo.lluviaHoraria;\nconst lluvia24 = Math.round(numeros(lluviaHoraria).reduce((a, b) => a + b, 0) * 100) / 100;\nconst lluvia12 = lluviaMaxima12h(lluviaHoraria);\nconst uvMax = Math.max(...numeros(aire.hourly.uv_index), 0);\nconst ozonoMax = Math.max(...numeros(aire.hourly.ozone), 0);\nconst fecha = meteo.fecha;\n\nconst alertaCalor = tmax !== null && tmax !== undefined && Number(tmax) >= UMBRAL_CALOR_TMAX_C;\nconst alertaLluvia = lluvia12 >= UMBRAL_LLUVIA_12H_MM;\nconst alertaUv = uvMax >= UMBRAL_UV;\nconst alertaOzono = ozonoMax >= UMBRAL_OZONO_UGM3;\n\nconst motivos = [];\nif (alertaCalor) motivos.push(`calor extremo: Tmax ${Number(tmax).toFixed(1)} °C >= ${UMBRAL_CALOR_TMAX_C} °C (P90 SMN Jujuy Aero)`);\nif (alertaLluvia) motivos.push(`lluvia fuerte: ${lluvia12.toFixed(1)} mm en 12 h >= ${UMBRAL_LLUVIA_12H_MM} mm (amarillo SMN NOA)`);\nif (alertaUv) motivos.push(`UV extremo: indice ${uvMax.toFixed(1)} >= ${UMBRAL_UV} (OMS)`);\nif (alertaOzono) motivos.push(`ozono superficial alto: ${ozonoMax.toFixed(0)} ug/m3 >= ${UMBRAL_OZONO_UGM3} (OMS 8 h)`);\n\nconst enviarAlertas = String($env.ENVIAR_ALERTAS || 'false').toLowerCase() === 'true';\nconst hayAlerta = motivos.length > 0;\nconst mensaje = [\n  `Jujuy ${fecha}: ${hayAlerta ? 'hay umbrales superados' : 'sin umbrales superados'}.`,\n  `Tmax ${tmax} °C, Tmin ${tmin} °C, lluvia 12 h max ${lluvia12} mm, lluvia 24 h ${lluvia24} mm.`,\n  `UV max ${uvMax}, ozono superficial max ${ozonoMax} ug/m3.`,\n  motivos.length ? ('Motivos: ' + motivos.join('; ')) : 'Sin aviso.',\n  `Fuente meteo: ${meteo.fuente}. Aire: Open-Meteo CAMS. No es un alerta oficial del SMN.`,\n].join('\\n');\n\nreturn [{\n  json: {\n    fecha_objetivo: fecha,\n    lat: -24.25,\n    lon: -65.25,\n    tmax_c: tmax,\n    tmin_c: tmin,\n    lluvia_12h_max_mm: lluvia12,\n    lluvia_24h_mm: lluvia24,\n    uv_max: uvMax,\n    ozono_sup_max_ugm3: ozonoMax,\n    alerta_calor: alertaCalor,\n    alerta_lluvia: alertaLluvia,\n    alerta_uv: alertaUv,\n    alerta_ozono: alertaOzono,\n    hay_alerta: hayAlerta,\n    motivos: motivos.join(' | '),\n    fuente_meteo: meteo.fuente,\n    fuente_aire: 'open-meteo-cams',\n    enviar_alertas: enviarAlertas,\n    mensaje,\n    payload: { daily: meteo.daily, aire_unidades: aire.hourly_units },\n  },\n}];"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000006",
+      "name": "Evaluar umbrales",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO corridas_clima_jujuy (fecha_objetivo, lat, lon, tmax_c, tmin_c, lluvia_12h_max_mm, lluvia_24h_mm, uv_max, ozono_sup_max_ugm3, alerta_calor, alerta_lluvia, alerta_uv, alerta_ozono, hay_alerta, motivos, fuente_meteo, fuente_aire, enviar_alertas, payload) VALUES ($1::date, $2::float8, $3::float8, $4::numeric, $5::numeric, $6::numeric, $7::numeric, $8::numeric, $9::numeric, $10::boolean, $11::boolean, $12::boolean, $13::boolean, $14::boolean, $15::text, $16::text, $17::text, $18::boolean, $19::jsonb) RETURNING id, fecha_objetivo, hay_alerta, motivos, enviar_alertas;",
+        "options": {
+          "queryReplacement": "={{ [$json.fecha_objetivo, $json.lat, $json.lon, $json.tmax_c, $json.tmin_c, $json.lluvia_12h_max_mm, $json.lluvia_24h_mm, $json.uv_max, $json.ozono_sup_max_ugm3, $json.alerta_calor, $json.alerta_lluvia, $json.alerta_uv, $json.alerta_ozono, $json.hay_alerta, $json.motivos, $json.fuente_meteo, $json.fuente_aire, $json.enviar_alertas, JSON.stringify($json.payload)] }}"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000007",
+      "name": "Guardar corrida en Postgres",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1620,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "name": "Postgres clima Jujuy"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-hay-alerta",
+              "leftValue": "={{ $('Evaluar umbrales').item.json.hay_alerta }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cond-enviar",
+              "leftValue": "={{ $('Evaluar umbrales').item.json.enviar_alertas }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000008",
+      "name": "Hay alerta y envio habilitado",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1840,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $('Evaluar umbrales').item.json.mensaje }}",
+        "additionalFields": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000009",
+      "name": "Avisar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        200
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERTA_EMAIL_FROM }}",
+        "toEmail": "={{ $env.ALERTA_EMAIL_TO }}",
+        "subject": "Alerta clima/ozono Jujuy",
+        "emailFormat": "text",
+        "text": "={{ $('Evaluar umbrales').item.json.mensaje }}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-4000-8000-00000000000a",
+      "name": "Avisar por email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2080,
+        400
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "id": "a1b2c3d4-0001-4000-8000-00000000000b",
+      "name": "Sin envio",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        560
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule diario 08:00": {
+      "main": [
+        [
+          {
+            "node": "Open-Meteo pronostico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Probar ahora": {
+      "main": [
+        [
+          {
+            "node": "Open-Meteo pronostico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open-Meteo pronostico": {
+      "main": [
+        [
+          {
+            "node": "Pronostico Open-Meteo OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pronostico Open-Meteo OK": {
+      "main": [
+        [
+          {
+            "node": "Open-Meteo calidad del aire",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Open-Meteo GFS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open-Meteo GFS": {
+      "main": [
+        [
+          {
+            "node": "GFS OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GFS OK": {
+      "main": [
+        [
+          {
+            "node": "Open-Meteo calidad del aire",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MET Norway",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MET Norway": {
+      "main": [
+        [
+          {
+            "node": "Open-Meteo calidad del aire",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open-Meteo calidad del aire": {
+      "main": [
+        [
+          {
+            "node": "Evaluar umbrales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluar umbrales": {
+      "main": [
+        [
+          {
+            "node": "Guardar corrida en Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar corrida en Postgres": {
+      "main": [
+        [
+          {
+            "node": "Hay alerta y envio habilitado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay alerta y envio habilitado": {
+      "main": [
+        [
+          {
+            "node": "Avisar por Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar por email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Jujuy"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": []
+}
